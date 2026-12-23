@@ -1,8 +1,11 @@
-name: Build Windows EXE
+name: Build and Publish Windows EXE
 
 on:
   push:
     branches: [ "main" ]
+
+permissions:
+  contents: write
 
 jobs:
   build-exe:
@@ -28,8 +31,9 @@ jobs:
           jpackage --type app-image --input target --name ZevroMDI --main-jar ZevroMDI-0.0.1-SNAPSHOT.jar --main-class Main --dest release-out
           Compress-Archive -Path release-out\ZevroMDI\* -DestinationPath ZevroMDI-Windows.zip
 
-      - name: Save Windows EXE Zip
-        uses: actions/upload-artifact@v4
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: ZevroMDI-Windows-EXE
-          path: ZevroMDI-Windows.zip
+          tag_name: v1.0.0
+          name: ZevroMDI v1.0.0 (Windows)
+          files: ZevroMDI-Windows.zip

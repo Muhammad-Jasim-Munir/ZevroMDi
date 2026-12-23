@@ -1,0 +1,35 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Compile Java Code
+        run: mvn clean package
+
+      - name: Create Windows EXE
+        run: |
+          mkdir release-out
+          jpackage --type app-image --input target --name ZevroMDI --main-jar ZevroMDI-0.0.1-SNAPSHOT.jar --main-class Main --dest release-out
+          Compress-Archive -Path release-out\ZevroMDI\* -DestinationPath ZevroMDI-Windows.zip
+
+      - name: Save Windows EXE Zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZevroMDI-Windows-EXE
+          path: ZevroMDI-Windows.zip

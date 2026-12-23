@@ -1,14 +1,12 @@
-name: Java CI/CD Pipeline
+name: Build Windows EXE
 
 on:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
 
 jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
+  build-exe:
+    runs-on: windows-latest
 
     steps:
       - name: Checkout repository
@@ -21,14 +19,17 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build and Test with Maven
+      - name: Compile Java Code
         run: mvn clean package
 
-      - name: Upload Build Outputs
-        if: always()
+      - name: Create Windows EXE
+        run: |
+          mkdir release-out
+          jpackage --type app-image --input target --name ZevroMDI --main-jar ZevroMDI-0.0.1-SNAPSHOT.jar --main-class Main --dest release-out
+          Compress-Archive -Path release-out\ZevroMDI\* -DestinationPath ZevroMDI-Windows.zip
+
+      - name: Save Windows EXE Zip
         uses: actions/upload-artifact@v4
         with:
-          name: build-outputs
-          path: |
-            target/surefire-reports/*.xml
-            target/*.jar
+          name: ZevroMDI-Windows-EXE
+          path: ZevroMDI-Windows.zip
